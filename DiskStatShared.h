@@ -1,4 +1,3 @@
-// Спільний заголовок: використовується і драйвером (kernel), і програмою на Qt (user mode).
 #ifndef DISKSTAT_SHARED_H
 #define DISKSTAT_SHARED_H
 
@@ -8,7 +7,6 @@
 #include <windows.h>
 #endif
 
-// Ім'я комунікаційного порту між драйвером і програмою
 #define DISKSTAT_PORT_NAME    L"\\DiskStatPort"
 
 #define DS_VOLUME_NAME_CHARS  64
