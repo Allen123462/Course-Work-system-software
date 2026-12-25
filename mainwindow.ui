@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>662</height>
+    <width>675</width>
+    <height>682</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -17,10 +17,10 @@
    <widget class="QTabWidget" name="tabWidget">
     <property name="geometry">
      <rect>
-      <x>90</x>
+      <x>50</x>
       <y>10</y>
-      <width>621</width>
-      <height>631</height>
+      <width>575</width>
+      <height>621</height>
      </rect>
     </property>
     <property name="tabShape">
@@ -36,7 +36,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>800</width>
+     <width>675</width>
      <height>21</height>
     </rect>
    </property>

@@ -3,7 +3,7 @@
 
 #include <QWidget>
 #include "discInfo.h"
-
+#include "driverofrewrtable.h"
 
 namespace Ui {
 class DiscTabDefaultPage;
@@ -32,10 +32,14 @@ public slots:
     void onExportCsvClicked();
     void onExportHtmlClicked();
     void onCollectOldFiles();
+    void refreshWriterTable();
+    void onResetWriterTableClicked();
 private:
     Ui::DiscTabDefaultPage *ui;
     QTimer *speedUpdateTimer;
+    QTimer *writerUpdateTimer;
     qint64 testSizeB;
+    DriverOfRewrTable writerDriver;
 };
 
 #endif // DISKTABDEFAULTPAGE_H

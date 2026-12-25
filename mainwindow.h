@@ -21,6 +21,7 @@ public:
     ~MainWindow() override;
     void UpdatePages();
     void UpdateWidgets();
+    void UpdateFreeSpace();
     int getPhysicalDiscNumber(wchar_t discLetter);
     void getDiscInfo(DiscInfo *discInfo);
     void removePages(QHash<int, DiscTabDefaultPage*>&pages);

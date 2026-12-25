@@ -14,7 +14,6 @@
 #include <QSet>
 #include <QVector>
 
-
 #include "disktabdefaultpage.h"
 #include "ui_disktabdefaultpage.h"
 #include "discInfo.h"
@@ -25,7 +24,10 @@ DiscTabDefaultPage::DiscTabDefaultPage(QWidget *parent)
     , ui(new Ui::DiscTabDefaultPage)
 {
     ui->setupUi(this);
+    ui->tabWidget->tabBar()->setExpanding(true);
     speedUpdateTimer = new QTimer(this);
+    writerUpdateTimer = new QTimer(this);
+    connect(writerUpdateTimer, &QTimer::timeout, this, &DiscTabDefaultPage::refreshWriterTable);
     connect(speedUpdateTimer, &QTimer::timeout, this, &DiscTabDefaultPage::readDiskSpeed);
     connect(ui->startSpeedTest, &QPushButton::pressed, this, &DiscTabDefaultPage::onStartButtonClick);
     connect(ui->TestSize, &QLineEdit::editingFinished, this, &DiscTabDefaultPage::onSizeTestChanged);
@@ -33,6 +35,7 @@ DiscTabDefaultPage::DiscTabDefaultPage(QWidget *parent)
     connect(ui->exportCSV, &QPushButton::clicked, this, &DiscTabDefaultPage::onExportCsvClicked);
     connect(ui->exportHTML, &QPushButton::clicked, this, &DiscTabDefaultPage::onExportHtmlClicked);
     connect(ui->ClearButton, &QPushButton::clicked, this, &DiscTabDefaultPage::onCollectOldFiles);
+    connect(ui->resetWritersBtn, &QPushButton::clicked, this, &DiscTabDefaultPage::onResetWriterTableClicked);
 }
 
 
@@ -467,7 +470,7 @@ void DiscTabDefaultPage::setBaseValue(DiscInfo &discInfo)
     QString total = "Тип файлової системи: " + discInfo.fileSystemType + "   Логічні томи: ";
      foreach(const QString &logic, discInfo.rootPath)
     {
-        total += logic;
+        total += logic + " ";
      }
     ui->SysType->setText(total);
 }
@@ -520,10 +523,58 @@ void DiscTabDefaultPage::closeDiskSpeed(DiscInfo &info) {
 
 void DiscTabDefaultPage::showEvent(QShowEvent *event) {
     QWidget::showEvent(event);
+    refreshWriterTable();
     speedUpdateTimer->start(500);
+    writerUpdateTimer->start(1000);
 }
 
 void DiscTabDefaultPage::hideEvent(QHideEvent *event) {
     QWidget::hideEvent(event);
     speedUpdateTimer->stop();
+    writerUpdateTimer->stop();
+}
+
+void DiscTabDefaultPage::refreshWriterTable()
+{
+    QVector<WriterRowUi> rows;
+    quint64 totalSystemWrites = 0;
+    QString err;
+
+    if (!writerDriver.queryRows(discInfo.rootPath, rows, &totalSystemWrites, &err)) {
+        ui->writerStatusLabel->setText(QStringLiteral("Драйвер недоступний"));
+        ui->Warn->setText(QStringLiteral("%1").arg(err));
+        ui->writerTable->setRowCount(0);
+        return;
+    }
+    ui->Warn->clear();
+    ui->writerStatusLabel->setText(
+        QStringLiteral("Активних процесів: %1 | Всього операцій: %2")
+            .arg(rows.size())
+            .arg(totalSystemWrites));
+
+    ui->writerTable->setRowCount(rows.size());
+    for (int i = 0; i < rows.size(); i++) {
+        const WriterRowUi &r = rows[i];
+        ui->writerTable->setItem(i, 0, new QTableWidgetItem(QString::number(r.pid)));
+        ui->writerTable->setItem(i, 1, new QTableWidgetItem(r.processName));
+        ui->writerTable->setItem(i, 2, new QTableWidgetItem(QString::number(r.writeCount)));
+        ui->writerTable->setItem(i, 3, new QTableWidgetItem(
+                                       QString::number(static_cast<double>(r.totalBytes) / 1024.0, 'f', 2)));
+
+        const QString timeStr = r.lastWriteTime.isValid()
+                                    ? r.lastWriteTime.toString(QStringLiteral("HH:mm:ss"))
+                                    : QStringLiteral("-");
+        ui->writerTable->setItem(i, 4, new QTableWidgetItem(timeStr));
+    }
+}
+
+void DiscTabDefaultPage::onResetWriterTableClicked()
+{
+    QString err;
+    if (!writerDriver.resetTable(&err)) {
+        QMessageBox::warning(this, QStringLiteral("Помилка"),
+                             QStringLiteral("Не вдалося скинути таблицю драйвера:\n%1").arg(err));
+        return;
+    }
+    refreshWriterTable();
 }

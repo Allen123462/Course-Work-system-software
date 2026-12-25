@@ -9,6 +9,8 @@
 #include <winioctl.h>
 #include <QString>
 
+#include <QDebug>
+
 #include "disktabdefaultpage.h"
 #include "discInfo.h"
 
@@ -22,6 +24,7 @@ MainWindow::MainWindow(QWidget *parent)
     updateTimer = new QTimer(this);
     connect(updateTimer, &QTimer::timeout, this, &MainWindow::UpdateWidgets);
     updateTimer->start(2000);
+
 }
 
 
@@ -198,9 +201,22 @@ void MainWindow::removePages(QHash<int, DiscTabDefaultPage*>&pages)
     }
 }
 
+void MainWindow::UpdateFreeSpace(){
+
+    for (auto *page : std::as_const(this->pages)) {
+        page->discInfo.availableGB = 0;
+        for (int j = 0; j < page->discInfo.rootPath.size(); j++)
+        {
+            QStorageInfo storage(page->discInfo.rootPath[j]);
+            page->discInfo.availableGB += storage.bytesAvailable() / (1024.0 * 1024.0 * 1024.0);
+        }
+        page->setBaseValue(page->discInfo);
+    }
+
+}
+
 void MainWindow::UpdatePages()
 {
-
     for (const QStorageInfo &storage : QStorageInfo::mountedVolumes()) {
         if (storage.isValid() && storage.isReady()) {
             QString root = storage.rootPath();
@@ -208,9 +224,12 @@ void MainWindow::UpdatePages()
             if (diskID == -1) continue;
             if (this->pages.contains(diskID))
             {
-                pages[diskID]->discInfo.availableGB = storage.bytesAvailable() / (1024.0 * 1024.0 * 1024.0);
                 if (!pages[diskID]->discInfo.rootPath.contains(root))
+                {
+                    pages[diskID]->discInfo.availableGB += storage.bytesAvailable() / (1024.0 * 1024.0 * 1024.0);
+                    pages[diskID]->discInfo.totalGB += storage.bytesTotal() / (1024.0 * 1024.0 * 1024.0);
                     pages[diskID]->discInfo.rootPath.append(root);
+                }
                 pages[diskID]->setBaseValue(pages[diskID]->discInfo);
                 continue;
             }
@@ -236,6 +255,7 @@ void MainWindow::UpdatePages()
 void MainWindow::UpdateWidgets()
 {
     UpdatePages();
+    UpdateFreeSpace();
     int prevIndex = ui->tabWidget->currentIndex();
     removePages(pages);
     ui->tabWidget->clear();
