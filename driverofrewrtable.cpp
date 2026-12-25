@@ -26,7 +26,7 @@ bool DriverOfRewrTable::queryRows(const QStringList &roots,
 
     quint64 total = 0;
     for (const ProcIoStat &s : std::as_const(stats)) {
-        if (s.writeOps == 0) continue;          // у таблиці лише ті, хто писав
+        if (s.writeOps == 0) continue;
 
         WriterRowUi row;
         row.pid = s.pid;

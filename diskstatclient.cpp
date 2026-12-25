@@ -21,7 +21,6 @@ bool DiskStatClient::connectToDriver()
 {
     if (m_port) return true;
 
-    // fltlib.dll підвантажуємо динамічно, щоб не залежати від бібліотек компілятора (MSVC/MinGW)
     if (!m_lib) {
         m_lib = LoadLibraryW(L"fltlib.dll");
         if (!m_lib) {
@@ -58,7 +57,6 @@ void DiskStatClient::disconnectFromDriver()
     }
 }
 
-// "C:/" -> "\Device\HarddiskVolume3"
 QString DiskStatClient::deviceNameForRoot(const QString &root)
 {
     if (root.size() < 2 || root.at(1) != QLatin1Char(':'))
@@ -68,7 +66,7 @@ QString DiskStatClient::deviceNameForRoot(const QString &root)
     wchar_t buf[512] = {};
     if (QueryDosDeviceW(reinterpret_cast<LPCWSTR>(dos.utf16()), buf, 512) == 0)
         return QString();
-    return QString::fromWCharArray(buf);   // перший рядок із багаторядкового результату
+    return QString::fromWCharArray(buf);
 }
 
 bool DiskStatClient::getStats(const QStringList &roots, QVector<ProcIoStat> &out)
@@ -79,7 +77,7 @@ bool DiskStatClient::getStats(const QStringList &roots, QVector<ProcIoStat> &out
         return false;
     }
 
-    QHash<QString, int> index;   // ключ "pid|name" -> позиція в out
+    QHash<QString, int> index;
     auto reply = std::make_unique<DS_REPLY>();
 
     for (const QString &root : roots) {
@@ -96,7 +94,7 @@ bool DiskStatClient::getStats(const QStringList &roots, QVector<ProcIoStat> &out
         if (FAILED(hr)) {
             m_error = QStringLiteral("Помилка запиту до драйвера (0x%1)")
                           .arg(static_cast<quint32>(hr), 8, 16, QLatin1Char('0'));
-            disconnectFromDriver();   // наступний виклик спробує підключитись знову
+            disconnectFromDriver();
             return false;
         }
 
@@ -106,7 +104,6 @@ bool DiskStatClient::getStats(const QStringList &roots, QVector<ProcIoStat> &out
             const QString name = QString::fromLatin1(s.Name, qstrnlen(s.Name, DS_PROC_NAME_CHARS));
             const QString key = QString::number(s.Pid) + QLatin1Char('|') + name;
 
-            // Час драйвера: 100-нс інтервали від 1601 року -> Unix-час
             const qint64 secs = static_cast<qint64>(s.LastTime / 10000000LL) - 11644473600LL;
             const QDateTime last = QDateTime::fromSecsSinceEpoch(secs);
 

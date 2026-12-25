@@ -20,15 +20,12 @@
 
 #pragma pack(push, 8)
 
-// Запит програми до драйвера
 typedef struct _DS_REQUEST {
     ULONG Command;
     ULONG Reserved;
-    // Ім'я тому, напр. \Device\HarddiskVolume3. Порожнє = усі томи.
     WCHAR VolumeName[DS_VOLUME_NAME_CHARS];
 } DS_REQUEST;
 
-// Статистика одного процесу
 typedef struct _DS_PROC_STAT {
     ULONG     Pid;
     CHAR      Name[DS_PROC_NAME_CHARS];
@@ -36,13 +33,12 @@ typedef struct _DS_PROC_STAT {
     ULONGLONG WriteOps;
     ULONGLONG ReadBytes;
     ULONGLONG WriteBytes;
-    LONGLONG  LastTime;   // системний час, одиниці по 100 нс від 1601 року
+    LONGLONG  LastTime;
 } DS_PROC_STAT;
 
-// Відповідь драйвера
 typedef struct _DS_REPLY {
-    ULONG        Count;     // скільки елементів у Entries заповнено
-    ULONG        Dropped;   // скільки подій не записано через переповнення таблиці
+    ULONG        Count;
+    ULONG        Dropped;
     DS_PROC_STAT Entries[DS_MAX_REPLY_ENTRIES];
 } DS_REPLY;
 

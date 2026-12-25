@@ -15,14 +15,12 @@ struct WriterRowUi {
     QDateTime lastWriteTime;
 };
 
-// Обгортка над драйвером DiskStat (minifilter). Інтерфейс для вкладки диска.
+
 class DriverOfRewrTable
 {
 public:
     DriverOfRewrTable() = default;
 
-    // roots - кореневі шляхи томів поточного диска, напр. {"C:/", "D:/"}.
-    // Повертає лише процеси, які щось записували, відсортовані за обсягом запису.
     bool queryRows(const QStringList &roots,
                    QVector<WriterRowUi> &outRows,
                    quint64 *totalSystemWrites = nullptr,

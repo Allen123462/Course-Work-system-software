@@ -7,7 +7,6 @@
 #include <QDateTime>
 #include <windows.h>
 
-// Статистика одного процесу, отримана від драйвера
 struct ProcIoStat {
     quint32   pid = 0;
     QString   name;
@@ -16,7 +15,6 @@ struct ProcIoStat {
     QDateTime lastActivity;
 };
 
-// Клієнт драйвера DiskStat. Одна спільна копія на всю програму.
 class DiskStatClient
 {
 public:
@@ -26,7 +24,6 @@ public:
     void disconnectFromDriver();
     bool isConnected() const { return m_port != nullptr; }
 
-    // roots - кореневі шляхи томів диска, напр. {"C:/", "D:/"}
     bool getStats(const QStringList &roots, QVector<ProcIoStat> &out);
     bool resetCounters();
 
