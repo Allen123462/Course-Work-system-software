@@ -20,7 +20,7 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">/* Головна сторінка вкладки з м'яким градієнтом */
+   <string notr="true">
 QWidget#DiscTabDefaultPage {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 1, y2: 1,
@@ -33,7 +33,6 @@ QWidget#DiscTabDefaultPage {
     color: #1e293b;
 }
 
-/* Назва накопичувача */
 QLabel#DiscName {
     font-size: 20px;
     font-weight: 700;
@@ -47,7 +46,6 @@ QTabWidget{
     background-color: transparent;
 }
 
-/* Статус S.M.A.R.T. */
 QLabel#DiscStatus {
     font-size: 14px;
     font-weight: 600;
@@ -56,14 +54,12 @@ QLabel#DiscStatus {
     padding: 6px 10px;
 }
 
-/* Область прокрутки */
 #scrollArea, #scrollArea_2, #scrollArea_3 {
     border: none;
     border-radius: 0px 0px 20px 20px;
     background-color: transparent;
 }
 
-/* Світла напівпрозора картка характеристик */
 #scrollAreaWidgetContents, #scrollAreaWidgetContents_2, #scrollAreaWidgetContents_3 {
     border: 1px solid rgba(148, 163, 184, 110);
     border-radius: 14px;
@@ -77,14 +73,12 @@ QLabel {
     background-color: transparent;
 }
 
-/* Розділювач усередині картки */
 QFrame#line {
     color: rgba(148, 163, 184, 120);
     background-color: rgba(148, 163, 184, 120);
     max-height: 1px;
 }
 
-/* Прогрес-бар заповненості */
 QProgressBar#Used {
     border: 1px solid #475569;
     border-radius: 6px;
@@ -100,7 +94,6 @@ QProgressBar#Used::chunk {
     background-color: #2ecc71;
 }
 
-/* Нижній блок: тестування швидкості та результати */
 QLabel#BusType_2 {
     font-size: 15px;
     font-weight: 600;
@@ -118,7 +111,6 @@ QLabel#speedTextResult_2 {
     border-radius: 5px;
 }
 
-/* Поле введення розміру тесту */
 QLineEdit#TestSize {
     background-color: rgba(255, 255, 255, 235);
     color: #0f172a;
@@ -134,7 +126,6 @@ QLineEdit#TestSize:focus {
     background-color: #ffffff;
 }
 
-/* Кнопка запуску тесту */
 QPushButton#startSpeedTest {
     background-color: #2563eb;
     color: #ffffff;
@@ -159,7 +150,6 @@ QPushButton#startSpeedTest:disabled {
     border-color: #cbd5e1;
 }
 
-/* Кнопка експорту даних */
 QPushButton#exportTXT,  QPushButton#exportCSV,
 QPushButton#exportHTML,QPushButton#ClearButton,QPushButton#resetWritersBtn {
     background-color: rgba(255, 255, 255, 215);
@@ -343,7 +333,7 @@ QPushButton#exportHTML,QPushButton#ClearButton,QPushButton#resetWritersBtn:press
 }
 
 QProgressBar::chunk {
-    background-color: #3daee9; /* синій колір заповнення */
+    background-color: #3daee9; 
     border-radius: 5px;
 }</string>
           </property>
