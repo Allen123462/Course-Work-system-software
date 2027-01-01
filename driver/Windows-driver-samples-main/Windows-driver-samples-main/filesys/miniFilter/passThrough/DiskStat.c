@@ -1,7 +1,4 @@
-/*
- * DiskStat - файловий міні-фільтр (minifilter), що рахує читання/запис по процесах і томах.
- * Програма на Qt підключається до порту \DiskStatPort і запитує статистику.
- */
+
 #include <fltKernel.h>
 #include <ntstrsafe.h>
 #include "DiskStatShared.h"
@@ -10,11 +7,10 @@
 #define DS_MAX_VOLUMES  32
 #define DS_MAX_ENTRIES  512
 
- // Експортується ядром, але не оголошена в публічних заголовках
 NTKERNELAPI PUCHAR PsGetProcessImageFileName(_In_ PEPROCESS Process);
 
 typedef struct _VOL_SLOT {
-    PFLT_VOLUME Volume;                      // NULL = слот вільний
+    PFLT_VOLUME Volume;                      
     WCHAR       Name[DS_VOLUME_NAME_CHARS];
 } VOL_SLOT;
 
@@ -36,8 +32,6 @@ static PROC_ENTRY  g_Entries[DS_MAX_ENTRIES];
 static ULONG       g_Dropped;
 
 DRIVER_INITIALIZE DriverEntry;
-
-/* ---------- допоміжні функції ---------- */
 
 static BOOLEAN NameEquals(const WCHAR* a, const WCHAR* b)
 {
@@ -117,11 +111,9 @@ static VOID BuildReply(const DS_REQUEST* Req, DS_REPLY* Reply)
         DS_PROC_STAT* s = NULL;
 
         if (!e->InUse) continue;
-        if (!all && !NameEquals(g_Vols[e->VolIdx].Name, Req->VolumeName)) continue;
-
-        // Об'єднуємо записи одного процесу з різних томів
+        if (!all && !NameEquals(g_Vols[e->VolIdx].Name, Req->VolumeName)) {
         for (j = 0; j < (LONG)Reply->Count; j++) {
-            if (Reply->Entries[j].Pid == e->Pid &&
+          if (Reply->Entries[j].Pid == e->Pid &&
                 RtlCompareMemory(Reply->Entries[j].Name, e->Name, DS_PROC_NAME_CHARS) == DS_PROC_NAME_CHARS) {
                 s = &Reply->Entries[j];
                 break;
@@ -153,7 +145,6 @@ static VOID ResetCounters(VOID)
     KeReleaseSpinLock(&g_Lock, irql);
 }
 
-/* ---------- колбеки фільтра ---------- */
 
 static FLT_PREOP_CALLBACK_STATUS
 PreReadWrite(_Inout_ PFLT_CALLBACK_DATA Data,
@@ -166,8 +157,6 @@ PreReadWrite(_Inout_ PFLT_CALLBACK_DATA Data,
     CHAR name[DS_PROC_NAME_CHARS] = { 0 };
 
     UNREFERENCED_PARAMETER(CompletionContext);
-
-    // Paging I/O виконується від імені System і дублює кешовані запити, тому його пропускаємо
     if (FlagOn(Data->Iopb->IrpFlags, IRP_PAGING_IO | IRP_SYNCHRONOUS_PAGING_IO))
         return FLT_PREOP_SUCCESS_NO_CALLBACK;
 
@@ -250,8 +239,6 @@ InstanceTeardownStart(_In_ PCFLT_RELATED_OBJECTS FltObjects,
     KeReleaseSpinLock(&g_Lock, irql);
 }
 
-/* ---------- комунікація з програмою ---------- */
-
 static NTSTATUS
 ConnectNotify(_In_ PFLT_PORT ClientPort, _In_ PVOID ServerPortCookie,
     _In_ PVOID ConnectionContext, _In_ ULONG SizeOfContext,
@@ -329,8 +316,6 @@ MessageNotify(_In_opt_ PVOID PortCookie,
     }
 }
 
-/* ---------- реєстрація та вивантаження ---------- */
-
 static NTSTATUS Unload(_In_ FLT_FILTER_UNLOAD_FLAGS Flags)
 {
     UNREFERENCED_PARAMETER(Flags);
@@ -373,7 +358,6 @@ NTSTATUS DriverEntry(_In_ PDRIVER_OBJECT DriverObject, _In_ PUNICODE_STRING Regi
     status = FltRegisterFilter(DriverObject, &g_Registration, &g_Filter);
     if (!NT_SUCCESS(status)) return status;
 
-    // Типовий дескриптор безпеки: доступ лише для SYSTEM та адміністраторів
     status = FltBuildDefaultSecurityDescriptor(&sd, FLT_PORT_ALL_ACCESS);
     if (NT_SUCCESS(status)) {
         RtlInitUnicodeString(&portName, DISKSTAT_PORT_NAME);
